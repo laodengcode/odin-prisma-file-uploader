@@ -136,14 +136,31 @@ app.get('/logout', (req, res) => {
 // Protected dashboard route
 app.get('/dashboard', isAuthenticated, async (req, res) => {
   try {
-    const folders = await prisma.folder.findMany({
-      where: { userId: req.user.id, parentId: null }, // Top-level folders
-      include: { files: true, children: { include: { files: true, children: true } } }, // Include nested folders and files
+    // Fetch all folders for the user
+    const allFolders = await prisma.folder.findMany({
+      where: { userId: req.user.id },
+      include: { files: true }, // Include files for each folder
     });
-    const files = await prisma.file.findMany({
-      where: { userId: req.user.id, folderId: null }, // Top-level files (if any, though files should be in folders)
+
+    // Create a map for easy lookup
+    const folderMap = new Map(allFolders.map(f => [f.id, { ...f, children: [] }]));
+    const rootFolders = [];
+
+    // Populate children and identify root folders
+    for (const folder of allFolders) {
+      if (folder.parentId && folderMap.has(folder.parentId)) {
+        folderMap.get(folder.parentId).children.push(folderMap.get(folder.id));
+      } else {
+        rootFolders.push(folderMap.get(folder.id));
+      }
+    }
+
+    // Fetch files that are not in any folder (root files)
+    const rootFiles = await prisma.file.findMany({
+      where: { userId: req.user.id, folderId: null },
     });
-    res.render('dashboard', { user: req.user, folders, files });
+
+    res.render('dashboard', { user: req.user, folders: rootFolders, files: rootFiles, currentFolderId: null });
   } catch (error) {
     console.error('Error fetching dashboard data:', error);
     res.redirect('/');
