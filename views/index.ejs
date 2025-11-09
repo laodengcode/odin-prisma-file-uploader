@@ -1,18 +1,13 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>File Uploader</title>
-</head>
-<body>
-    <h1>Welcome to the File Uploader</h1>
+<%- include('partials/header', { user: locals.user, title: 'Welcome' }) %>
+
+<div style="text-align: center;">
+    <h1>Welcome to Cloud Drive</h1>
+    <p>Your personal, secure file storage solution.</p>
     <% if (user) { %>
-        <p>Hello, <%= user.name || user.email %>!</p>
-        <a href="/dashboard">Go to Dashboard</a>
-        <a href="/logout">Logout</a>
+        <a href="/dashboard" class="btn">Go to Your Dashboard</a>
     <% } else { %>
-        <p><a href="/login">Login</a> or <a href="/register">Register</a></p>
+        <a href="/register" class="btn">Get Started</a>
     <% } %>
-</body>
-</html>
+</div>
+
+<%- include('partials/footer') %>

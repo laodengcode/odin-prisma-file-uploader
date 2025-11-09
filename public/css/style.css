@@ -1,0 +1,206 @@
+/* General Body Styles */
+body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    background-color: #f0f2f5;
+    color: #1c1e21;
+    margin: 0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    line-height: 1.6;
+}
+
+/* Main Container */
+.container {
+    width: 100%;
+    max-width: 960px;
+    margin: 2rem;
+    background: #ffffff;
+    padding: 2rem;
+    border-radius: 12px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+/* Typography */
+h1, h2, h3 {
+    color: #1877f2;
+    margin-top: 0;
+    margin-bottom: 1rem;
+}
+
+h1 {
+    font-size: 2rem;
+}
+
+h2 {
+    font-size: 1.5rem;
+    border-bottom: 1px solid #e0e0e0;
+    padding-bottom: 0.5rem;
+    margin-top: 1.5rem;
+}
+
+p {
+    margin-bottom: 1rem;
+}
+
+/* Links and Buttons */
+a {
+    color: #1877f2;
+    text-decoration: none;
+    transition: color 0.2s ease;
+}
+
+a:hover {
+    text-decoration: underline;
+}
+
+button, .btn {
+    background-color: #1877f2;
+    color: white;
+    border: none;
+    padding: 0.75rem 1.25rem;
+    border-radius: 6px;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+    display: inline-block;
+    text-align: center;
+}
+
+button:hover, .btn:hover {
+    background-color: #166fe5;
+}
+
+button[type="submit"] {
+    width: auto;
+}
+
+/* Forms */
+form {
+    margin-bottom: 1.5rem;
+}
+
+form div {
+    margin-bottom: 1rem;
+}
+
+label {
+    display: block;
+    font-weight: 600;
+    margin-bottom: 0.5rem;
+}
+
+input[type="text"],
+input[type="email"],
+input[type="password"],
+input[type="file"],
+select {
+    width: 100%;
+    padding: 0.75rem;
+    border: 1px solid #dddfe2;
+    border-radius: 6px;
+    font-size: 1rem;
+    box-sizing: border-box;
+}
+
+input[type="file"] {
+    padding: 0.5rem;
+}
+
+/* Header/Navbar */
+.navbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 2rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid #e0e0e0;
+}
+
+.navbar .brand {
+    font-size: 1.5rem;
+    font-weight: bold;
+    color: #1877f2;
+}
+
+.navbar .nav-links a {
+    margin-left: 1rem;
+}
+
+/* File and Folder List */
+.item-list {
+    list-style: none;
+    padding: 0;
+}
+
+.folder-item, .file-item {
+    background: #f7f8fa;
+    padding: 1rem;
+    margin-bottom: 0.5rem;
+    border-radius: 8px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border: 1px solid #e0e0e0;
+}
+
+.item-name {
+    font-weight: 600;
+}
+
+.item-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.item-actions form {
+    margin: 0;
+}
+
+.item-actions button, .item-actions .btn {
+    padding: 0.4rem 0.8rem;
+    font-size: 0.875rem;
+    background-color: #e4e6eb;
+    color: #1c1e21;
+}
+
+.item-actions button:hover, .item-actions .btn:hover {
+    background-color: #d8dade;
+}
+
+.item-actions .delete-btn {
+    background-color: #fa3e3e;
+    color: white;
+}
+.item-actions .delete-btn:hover {
+    background-color: #e03030;
+}
+
+.folder-content {
+    margin-left: 2rem;
+    border-left: 2px solid #e0e0e0;
+    padding-left: 1rem;
+    margin-top: 0.5rem;
+}
+
+/* Share Form */
+.share-form {
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px dashed #ccc;
+}
+.share-form form {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+.share-link-display {
+    margin-top: 10px;
+    font-weight: bold;
+}
+.share-link-display a {
+    word-break: break-all;
+}

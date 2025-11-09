@@ -1,100 +1,44 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Dashboard</title>
-    <style>
-        body { font-family: Arial, sans-serif; margin: 20px; background-color: #f4f4f4; color: #333; }
-        .container { max-width: 900px; margin: auto; background: #fff; padding: 20px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
-        h1, h2 { color: #0056b3; }
-        a { color: #007bff; text-decoration: none; }
-        a:hover { text-decoration: underline; }
-        form div { margin-bottom: 10px; }
-        input[type="text"], input[type="file"], button { padding: 8px; border-radius: 4px; border: 1px solid #ddd; }
-        button { background-color: #007bff; color: white; cursor: pointer; border: none; }
-        button:hover { background-color: #0056b3; }
-        .folder-item, .file-item { background: #e9ecef; padding: 10px; margin-bottom: 5px; border-radius: 4px; display: flex; justify-content: space-between; align-items: center; }
-        .folder-item form, .file-item form { display: inline-block; margin-left: 10px; }
-        .folder-content { margin-left: 20px; border-left: 2px solid #ccc; padding-left: 10px; }
-    </style>
-</head>
-<body>
-    <div class="container">
-        <% if (locals.currentFolder && locals.currentFolder.name === 'My Drive') { %>
-            <h1>Dashboard</h1>
-            <div style="margin: 10px 0;">
-                <form onsubmit="generateShareLink(event, '<%= currentFolder.id %>')" style="display:inline-block;">
-                    <label for="duration-<%= currentFolder.id %>">Share My Drive:</label>
-                    <select id="duration-<%= currentFolder.id %>" name="duration">
-                        <option value="1h">1 Hour</option>
-                        <option value="1d">1 Day</option>
-                        <option value="7d">7 Days</option>
-                    </select>
-                    <button type="submit">Generate Share Link</button>
-                </form>
-                <p id="share-link-<%= currentFolder.id %>" style="display: inline; margin-left: 10px;"></p>
-            </div>
-        <% } else if (locals.currentFolder) { %>
-            <h1>Viewing Folder: <%= currentFolder.name %></h1>
-            <a href="/dashboard">⬅️ Back to My Drive</a>
-        <% } %>
+<%- include('partials/header', { user: locals.user, title: 'Dashboard' }) %>
 
-        <% if (user) { %>
-            <p>Welcome, <%= user.name || user.email %>! <a href="/logout">Logout</a></p>
-
-            <h2>Create New Folder</h2>
-            <form action="/folders" method="POST">
-                <div>
-                    <label for="folderName">Folder Name:</label>
-                    <input type="text" id="folderName" name="name" required>
-                </div>
-                <input type="hidden" name="parentId" value="<%= locals.currentFolderId %>">
-                <button type="submit">Create Folder</button>
-            </form>
-
-            <h2>Upload File to <%= locals.currentFolder ? currentFolder.name : 'Root' %></h2>
-            <form action="/upload/<%= locals.currentFolderId || '' %>" method="POST" enctype="multipart/form-data">
-                <input type="file" name="myFile" required>
-                <button type="submit">Upload File</button>
-            </form>
-
-            <h2>Your Storage</h2>
-            <div id="storage-contents">
-                <%- include('partials/folderContents', { folders: folders, files: files, currentFolderId: locals.currentFolderId }) %>
-            </div>
-
-        <% } else { %>
-            <p>You need to be logged in to view this page. <a href="/login">Login</a></p>
-        <% } %>
+<% if (locals.currentFolder && locals.currentFolder.name === 'My Drive') { %>
+    <h1>Dashboard</h1>
+    <div class="share-form">
+        <form onsubmit="generateShareLink(event, '<%= currentFolder.id %>')">
+            <label for="duration-<%= currentFolder.id %>">Share My Drive:</label>
+            <select id="duration-<%= currentFolder.id %>" name="duration">
+                <option value="1h">1 Hour</option>
+                <option value="1d">1 Day</option>
+                <option value="7d">7 Days</option>
+            </select>
+            <button type="submit">Generate Link</button>
+            <p id="share-link-<%= currentFolder.id %>" class="share-link-display"></p>
+        </form>
     </div>
+<% } else if (locals.currentFolder) { %>
+    <h1>Viewing: <%= currentFolder.name %></h1>
+    <a href="/dashboard">⬅️ Back to My Drive</a>
+<% } %>
 
-    <script>
-        async function generateShareLink(event, folderId) {
-            event.preventDefault();
-            const duration = document.getElementById(`duration-${folderId}`).value;
+<h2>Create New Folder</h2>
+<form action="/folders" method="POST">
+    <input type="hidden" name="parentId" value="<%= locals.currentFolderId %>">
+    <div style="display: flex; gap: 10px;">
+        <input type="text" id="folderName" name="name" placeholder="New folder name" required style="flex-grow: 1;">
+        <button type="submit">Create Folder</button>
+    </div>
+</form>
 
-            try {
-                const response = await fetch(`/folders/${folderId}/share`, {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                    },
-                    body: JSON.stringify({ duration }),
-                });
+<h2>Upload File to <%= locals.currentFolder ? currentFolder.name : 'My Drive' %></h2>
+<form action="/upload/<%= locals.currentFolderId || '' %>" method="POST" enctype="multipart/form-data">
+     <div style="display: flex; gap: 10px;">
+        <input type="file" name="myFile" required style="flex-grow: 1;">
+        <button type="submit">Upload File</button>
+    </div>
+</form>
 
-                if (response.ok) {
-                    const data = await response.json();
-                    const shareLinkElement = document.getElementById(`share-link-${folderId}`);
-                    shareLinkElement.innerHTML = `Share Link: <a href="${data.shareLink}" target="_blank">${data.shareLink}</a>`;
-                } else {
-                    alert('Failed to generate share link.');
-                }
-            } catch (error) {
-                console.error('Error generating share link:', error);
-                alert('An error occurred while generating the share link.');
-            }
-        }
-    </script>
-</body>
-</html>
+<h2>Storage</h2>
+<div id="storage-contents">
+    <%- include('partials/folderContents', { folders: folders, files: files, currentFolderId: locals.currentFolderId, isSharedView: false }) %>
+</div>
+
+<%- include('partials/footer', { generateShareLink: true }) %>

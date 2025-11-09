@@ -1,0 +1,32 @@
+       </main>
+    </div>
+    <script>
+        <% if (locals.generateShareLink) { %>
+            async function generateShareLink(event, folderId) {
+                event.preventDefault();
+                const duration = document.getElementById(`duration-${folderId}`).value;
+                const shareLinkElement = document.getElementById(`share-link-${folderId}`);
+                shareLinkElement.textContent = 'Generating...';
+
+                try {
+                    const response = await fetch(`/folders/${folderId}/share`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ duration }),
+                    });
+
+                    if (response.ok) {
+                        const data = await response.json();
+                        shareLinkElement.innerHTML = `Share Link: <a href="${data.shareLink}" target="_blank">${data.shareLink}</a>`;
+                    } else {
+                        shareLinkElement.textContent = 'Failed to generate link.';
+                    }
+                } catch (error) {
+                    console.error('Error generating share link:', error);
+                    shareLinkElement.textContent = 'An error occurred.';
+                }
+            }
+        <% } %>
+    </script>
+</body>
+</html>

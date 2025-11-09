@@ -1,28 +1,11 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Shared Folder: <%= folder.name %></title>
-    <style>
-        body { font-family: Arial, sans-serif; margin: 20px; background-color: #f4f4f4; color: #333; }
-        .container { max-width: 900px; margin: auto; background: #fff; padding: 20px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
-        h1, h2 { color: #0056b3; }
-        a { color: #007bff; text-decoration: none; }
-        a:hover { text-decoration: underline; }
-        .folder-item, .file-item { background: #e9ecef; padding: 10px; margin-bottom: 5px; border-radius: 4px; display: flex; justify-content: space-between; align-items: center; }
-        .folder-content { margin-left: 20px; border-left: 2px solid #ccc; padding-left: 10px; }
-    </style>
-</head>
-<body>
-    <div class="container">
-        <h1>Shared Folder: <%= folder.name %></h1>
-        <p>Shared by: <%= owner.name || owner.email %></p>
+<%- include('partials/header', { user: null, title: 'Shared Folder: ' + folder.name }) %>
 
-        <h2>Contents:</h2>
-        <div id="shared-folder-contents">
-            <%- include('partials/folderContents', { folders: folder.children, files: folder.files, currentFolderId: folder.id, isSharedView: true }) %>
-        </div>
-    </div>
-</body>
-</html>
+<h1>Shared Folder: <%= folder.name %></h1>
+<p>Shared by: <%= owner.name || owner.email %></p>
+
+<h2>Contents:</h2>
+<div id="shared-folder-contents">
+    <%- include('partials/folderContents', { folders: folder.children, files: folder.files, currentFolderId: folder.id, isSharedView: true }) %>
+</div>
+
+<%- include('partials/footer') %>
