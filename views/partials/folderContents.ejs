@@ -2,6 +2,7 @@
     <div class="folder-item">
         <span>📁 <%= folder.name %></span>
         <div>
+            <% if (!locals.isSharedView) { %>
             <a href="/folders/<%= folder.id %>">Open</a>
             <form action="/folders/<%= folder.id %>?_method=PUT" method="POST" style="display:inline;">
                 <input type="text" name="name" value="<%= folder.name %>" required>
@@ -32,11 +33,12 @@
                 </form>
                 <p id="share-link-<%= folder.id %>"></p>
             </div>
+            <% } %>
         </div>
     </div>
     <% if (folder.children && folder.children.length > 0 || folder.files && folder.files.length > 0) { %>
         <div class="folder-content">
-            <%- include('folderContents', { folders: folder.children, files: folder.files, currentFolderId: folder.id }) %>
+            <%- include('folderContents', { folders: folder.children, files: folder.files, currentFolderId: folder.id, isSharedView: locals.isSharedView }) %>
         </div>
     <% } %>
 <% }); %>
@@ -46,9 +48,11 @@
         <span>📄 <%= file.name %> (<%= (file.size / 1024).toFixed(2) %> KB)</span>
         <div>
             <a href="/files/<%= file.id %>">Details & Download</a>
+            <% if (!locals.isSharedView) { %>
             <form action="/files/<%= file.id %>?_method=DELETE" method="POST" style="display:inline;">
                 <button type="submit">Delete</button>
             </form>
+            <% } %>
         </div>
     </div>
 <% }); %>

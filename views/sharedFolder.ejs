@@ -21,7 +21,7 @@
 
         <h2>Contents:</h2>
         <div id="shared-folder-contents">
-            <%- include('partials/folderContents', { folders: folder.children, files: folder.files, currentFolderId: folder.id }) %>
+            <%- include('partials/folderContents', { folders: folder.children, files: folder.files, currentFolderId: folder.id, isSharedView: true }) %>
         </div>
     </div>
 </body>
