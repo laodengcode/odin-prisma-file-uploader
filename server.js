@@ -167,6 +167,35 @@ app.get('/dashboard', isAuthenticated, async (req, res) => {
   }
 });
 
+// Route to view a specific folder
+app.get('/folders/:id', isAuthenticated, async (req, res) => {
+  try {
+    const folderId = req.params.id;
+    const folder = await prisma.folder.findUnique({
+      where: { id: folderId, userId: req.user.id },
+      include: {
+        children: { include: { files: true, children: true } }, // Subfolders
+        files: true, // Files in this folder
+      },
+    });
+
+    if (!folder) {
+      return res.status(404).send('Folder not found.');
+    }
+
+    res.render('dashboard', {
+      user: req.user,
+      folders: folder.children,
+      files: folder.files,
+      currentFolder: folder, // Pass the current folder object
+      currentFolderId: folder.id,
+    });
+  } catch (error) {
+    console.error('Error fetching folder data:', error);
+    res.redirect('/dashboard'); // Redirect to dashboard on error
+  }
+});
+
 // Folder Routes
 app.post('/folders', isAuthenticated, async (req, res) => {
   const { name, parentId } = req.body;

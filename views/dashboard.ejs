@@ -21,7 +21,13 @@
 </head>
 <body>
     <div class="container">
-        <h1>Dashboard</h1>
+        <% if (locals.currentFolder) { %>
+            <h1>Viewing Folder: <%= currentFolder.name %></h1>
+            <a href="/dashboard">⬅️ Back to Root</a>
+        <% } else { %>
+            <h1>Dashboard</h1>
+        <% } %>
+
         <% if (user) { %>
             <p>Welcome, <%= user.name || user.email %>! <a href="/logout">Logout</a></p>
 
@@ -31,20 +37,19 @@
                     <label for="folderName">Folder Name:</label>
                     <input type="text" id="folderName" name="name" required>
                 </div>
-                <input type="hidden" name="parentId" value="<%= currentFolderId %>">
+                <input type="hidden" name="parentId" value="<%= locals.currentFolderId %>">
                 <button type="submit">Create Folder</button>
             </form>
 
-            <h2>Upload File to Root</h2>
-            <form action="/upload" method="POST" enctype="multipart/form-data">
+            <h2>Upload File to <%= locals.currentFolder ? currentFolder.name : 'Root' %></h2>
+            <form action="/upload/<%= locals.currentFolderId || '' %>" method="POST" enctype="multipart/form-data">
                 <input type="file" name="myFile" required>
                 <button type="submit">Upload File</button>
             </form>
 
             <h2>Your Storage</h2>
-            <div id="root-folder">
-                <h3>Root</h3>
-                <%- include('partials/folderContents', { folders: folders, files: files, currentFolderId: null }) %>
+            <div id="storage-contents">
+                <%- include('partials/folderContents', { folders: folders, files: files, currentFolderId: locals.currentFolderId }) %>
             </div>
 
         <% } else { %>
