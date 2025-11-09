@@ -1,0 +1,54 @@
+<% folders.forEach(folder => { %>
+    <div class="folder-item">
+        <span>📁 <%= folder.name %></span>
+        <div>
+            <a href="/folders/<%= folder.id %>">Open</a>
+            <form action="/folders/<%= folder.id %>?_method=PUT" method="POST" style="display:inline;">
+                <input type="text" name="name" value="<%= folder.name %>" required>
+                <button type="submit">Rename</button>
+            </form>
+            <form action="/folders/<%= folder.id %>?_method=DELETE" method="POST" style="display:inline;">
+                <button type="submit">Delete</button>
+            </form>
+            <form action="/upload/<%= folder.id %>" method="POST" enctype="multipart/form-data" style="display:inline;">
+                <input type="file" name="myFile" required>
+                <button type="submit">Upload to Folder</button>
+            </form>
+            <form action="/folders" method="POST" style="display:inline;">
+                <input type="text" name="name" placeholder="New subfolder name" required>
+                <input type="hidden" name="parentId" value="<%= folder.id %>">
+                <button type="submit">Create Subfolder</button>
+            </form>
+            <div style="margin-top: 10px;">
+                <form onsubmit="generateShareLink(event, '<%= folder.id %>')" style="display:inline;">
+                    <label for="duration-<%= folder.id %>">Share for:</label>
+                    <select id="duration-<%= folder.id %>" name="duration">
+                        <option value="1d">1 Day</option>
+                        <option value="7d">7 Days</option>
+                        <option value="30d">30 Days</option>
+                        <option value="1h">1 Hour</option>
+                    </select>
+                    <button type="submit">Generate Share Link</button>
+                </nform>
+                <p id="share-link-<%= folder.id %>"></p>
+            </div>
+        </div>
+    </div>
+    <% if (folder.children && folder.children.length > 0 || folder.files && folder.files.length > 0) { %>
+        <div class="folder-content">
+            <%- include('folderContents', { folders: folder.children, files: folder.files, currentFolderId: folder.id }) %>
+        </div>
+    <% } %>
+<% }); %>
+
+<% files.forEach(file => { %>
+    <div class="file-item">
+        <span>📄 <%= file.name %> (<%= (file.size / 1024).toFixed(2) %> KB)</span>
+        <div>
+            <a href="/files/<%= file.id %>">Details & Download</a>
+            <form action="/files/<%= file.id %>?_method=DELETE" method="POST" style="display:inline;">
+                <button type="submit">Delete</button>
+            </form>
+        </div>
+    </div>
+<% }); %>

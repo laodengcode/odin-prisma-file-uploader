@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; background-color: #f4f4f4; color: #333; }
+        .container { max-width: 900px; margin: auto; background: #fff; padding: 20px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+        h1, h2 { color: #0056b3; }
+        a { color: #007bff; text-decoration: none; }
+        a:hover { text-decoration: underline; }
+        form div { margin-bottom: 10px; }
+        input[type="text"], input[type="file"], button { padding: 8px; border-radius: 4px; border: 1px solid #ddd; }
+        button { background-color: #007bff; color: white; cursor: pointer; border: none; }
+        button:hover { background-color: #0056b3; }
+        .folder-item, .file-item { background: #e9ecef; padding: 10px; margin-bottom: 5px; border-radius: 4px; display: flex; justify-content: space-between; align-items: center; }
+        .folder-item form, .file-item form { display: inline-block; margin-left: 10px; }
+        .folder-content { margin-left: 20px; border-left: 2px solid #ccc; padding-left: 10px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Dashboard</h1>
+        <% if (user) { %>
+            <p>Welcome, <%= user.name || user.email %>! <a href="/logout">Logout</a></p>
+
+            <h2>Create New Folder</h2>
+            <form action="/folders" method="POST">
+                <div>
+                    <label for="folderName">Folder Name:</label>
+                    <input type="text" id="folderName" name="name" required>
+                </div>
+                <input type="hidden" name="parentId" value="<%= currentFolderId %>">
+                <button type="submit">Create Folder</button>
+            </form>
+
+            <h2>Upload File to Root</h2>
+            <form action="/upload" method="POST" enctype="multipart/form-data">
+                <input type="file" name="myFile" required>
+                <button type="submit">Upload File</button>
+            </form>
+
+            <h2>Your Storage</h2>
+            <div id="root-folder">
+                <h3>Root</h3>
+                <%- include('partials/folderContents', { folders: folders, files: files, currentFolderId: null }) %>
+            </div>
+
+        <% } else { %>
+            <p>You need to be logged in to view this page. <a href="/login">Login</a></p>
+        <% } %>
+    </div>
+
+    <script>
+        async function generateShareLink(event, folderId) {
+            event.preventDefault();
+            const duration = document.getElementById(`duration-${folderId}`).value;
+
+            try {
+                const response = await fetch(`/folders/${folderId}/share`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ duration }),
+                });
+
+                if (response.ok) {
+                    const data = await response.json();
+                    const shareLinkElement = document.getElementById(`share-link-${folderId}`);
+                    shareLinkElement.innerHTML = `Share Link: <a href="${data.shareLink}" target="_blank">${data.shareLink}</a>`;
+                } else {
+                    alert('Failed to generate share link.');
+                }
+            } catch (error) {
+                console.error('Error generating share link:', error);
+                alert('An error occurred while generating the share link.');
+            }
+        }
+    </script>
+</body>
+</html>
