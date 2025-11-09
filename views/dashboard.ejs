@@ -21,11 +21,23 @@
 </head>
 <body>
     <div class="container">
-        <% if (locals.currentFolder) { %>
-            <h1>Viewing Folder: <%= currentFolder.name %></h1>
-            <a href="/dashboard">⬅️ Back to Root</a>
-        <% } else { %>
+        <% if (locals.currentFolder && locals.currentFolder.name === 'My Drive') { %>
             <h1>Dashboard</h1>
+            <div style="margin: 10px 0;">
+                <form onsubmit="generateShareLink(event, '<%= currentFolder.id %>')" style="display:inline-block;">
+                    <label for="duration-<%= currentFolder.id %>">Share My Drive:</label>
+                    <select id="duration-<%= currentFolder.id %>" name="duration">
+                        <option value="1h">1 Hour</option>
+                        <option value="1d">1 Day</option>
+                        <option value="7d">7 Days</option>
+                    </select>
+                    <button type="submit">Generate Share Link</button>
+                </form>
+                <p id="share-link-<%= currentFolder.id %>" style="display: inline; margin-left: 10px;"></p>
+            </div>
+        <% } else if (locals.currentFolder) { %>
+            <h1>Viewing Folder: <%= currentFolder.name %></h1>
+            <a href="/dashboard">⬅️ Back to My Drive</a>
         <% } %>
 
         <% if (user) { %>

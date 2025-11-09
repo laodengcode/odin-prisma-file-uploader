@@ -106,6 +106,13 @@ app.post('/register', async (req, res, next) => {
         password: hashedPassword,
       },
     });
+    // Create a root folder for the new user
+    await prisma.folder.create({
+      data: {
+        name: 'My Drive',
+        userId: user.id,
+      },
+    });
     req.login(user, (err) => {
       if (err) return next(err);
       res.redirect('/dashboard');
@@ -136,31 +143,37 @@ app.get('/logout', (req, res) => {
 // Protected dashboard route
 app.get('/dashboard', isAuthenticated, async (req, res) => {
   try {
-    // Fetch all folders for the user
-    const allFolders = await prisma.folder.findMany({
-      where: { userId: req.user.id },
-      include: { files: true }, // Include files for each folder
+    let rootFolder = await prisma.folder.findFirst({
+      where: { userId: req.user.id, parentId: null, name: 'My Drive' },
     });
 
-    // Create a map for easy lookup
-    const folderMap = new Map(allFolders.map(f => [f.id, { ...f, children: [] }]));
-    const rootFolders = [];
-
-    // Populate children and identify root folders
-    for (const folder of allFolders) {
-      if (folder.parentId && folderMap.has(folder.parentId)) {
-        folderMap.get(folder.parentId).children.push(folderMap.get(folder.id));
-      } else {
-        rootFolders.push(folderMap.get(folder.id));
-      }
+    // If a root folder doesn't exist, create one.
+    if (!rootFolder) {
+      rootFolder = await prisma.folder.create({
+        data: {
+          name: 'My Drive',
+          userId: req.user.id,
+          parentId: null,
+        },
+      });
     }
 
-    // Fetch files that are not in any folder (root files)
-    const rootFiles = await prisma.file.findMany({
-      where: { userId: req.user.id, folderId: null },
+    // Fetch the contents of the root folder
+    const folderContents = await prisma.folder.findUnique({
+      where: { id: rootFolder.id },
+      include: {
+        children: { include: { files: true, children: true } },
+        files: true,
+      },
     });
 
-    res.render('dashboard', { user: req.user, folders: rootFolders, files: rootFiles, currentFolderId: null });
+    res.render('dashboard', {
+      user: req.user,
+      folders: folderContents.children,
+      files: folderContents.files,
+      currentFolder: rootFolder, // This is the "My Drive" folder
+      currentFolderId: rootFolder.id,
+    });
   } catch (error) {
     console.error('Error fetching dashboard data:', error);
     res.redirect('/');
